@@ -8,6 +8,10 @@ function real_dir() {
 SCRIPT_FOLDER=$(real_dir "$(dirname "$0")")
 
 BASE_DIR=${SCRIPT_FOLDER}/../../../../
-SOLUTION_FOLDER=${BASE_DIR}/sprint2/problems/server_logging/solution
+SOLUTION_FOLDER=${BASE_DIR}/sprint1/problems/final_task/solution
 
-docker build -t server_logging ${SOLUTION_FOLDER}
+source ${BASE_DIR}/.venv/bin/activate
+
+cd ${SOLUTION_FOLDER} || exit 1
+
+docker build -t final_task .
