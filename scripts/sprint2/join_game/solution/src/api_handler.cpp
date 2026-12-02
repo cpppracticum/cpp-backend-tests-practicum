@@ -41,7 +41,7 @@ StringResponse MakeErrorResponse(http::status status, std::string_view code, std
     return MakeJsonResponse(status, json::serialize(err), http_version, keep_alive, is_head);
 }
 
-std::optional<players::Token> ExtractToken(const StringRequest& req) {
+std::optional<app::Token> ExtractToken(const StringRequest& req) {
     auto auth_it = req.find(http::field::authorization);
     if (auth_it == req.end()) {
         return std::nullopt;
@@ -65,7 +65,7 @@ std::optional<players::Token> ExtractToken(const StringRequest& req) {
         }
     }
 
-    return players::Token{std::string(token_str)};
+    return app::Token{std::string(token_str)};
 }
 
 json::value SerializeMapDetails(const model::Map& map) {
@@ -212,13 +212,14 @@ StringResponse ApiHandler::HandleJoinGame(const StringRequest& req) {
                                  "Invalid name", version, keep_alive);
     }
 
-    auto* session = game_.FindOrCreateSession(model::Map::Id{map_id});
+    auto session = game_.FindOrCreateSession(model::Map::Id{map_id});
     if (!session) {
         return MakeErrorResponse(http::status::not_found, "mapNotFound",
                                  "Map not found", version, keep_alive);
     }
 
-    auto join_res = players_.Join(std::move(user_name), *session);
+    auto dog = session->AddDog(std::move(user_name));
+    auto join_res = players_.Add(std::move(dog), std::move(session));
 
     json::object resp_obj;
     resp_obj["authToken"] = *join_res.token;
@@ -245,14 +246,14 @@ StringResponse ApiHandler::HandleGetPlayers(const StringRequest& req) {
                                  "Authorization header is missing or invalid", version, keep_alive, is_head);
     }
 
-    const auto* player = players_.FindByToken(*token);
+    auto player = players_.FindByToken(*token);
     if (!player) {
         return MakeErrorResponse(http::status::unauthorized, "unknownToken",
                                  "Player token has not been found", version, keep_alive, is_head);
     }
 
     json::object players_obj;
-    for (const auto* p : players_.GetPlayersInSession(player->GetSession())) {
+    for (const auto& p : players_.GetPlayersInSession(player->GetSession())) {
         json::object p_info;
         p_info["name"] = p->GetName();
         players_obj[std::to_string(*p->GetId())] = std::move(p_info);
