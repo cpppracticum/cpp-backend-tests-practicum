@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 3.11)
 
 project(game_server CXX)
-add_compile_definitions(BOOST_BEAST_USE_STD_STRING_VIEW)
+add_compile_definitions(
+    BOOST_BEAST_USE_STD_STRING_VIEW
+    BOOST_JSON_USE_STD_STRING_VIEW
+)
 set(CMAKE_CXX_STANDARD 20)
 
 include(${CMAKE_BINARY_DIR}/conanbuildinfo.cmake)
