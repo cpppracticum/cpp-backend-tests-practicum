@@ -21,8 +21,8 @@ RUN cd /app/build && \
 
 FROM ubuntu:22.04 as run
 
-RUN groupadd -r www && useradd -r -g www www
-USER www
+#RUN groupadd -r www && useradd -r -g www www
+#USER www
 
 COPY --from=build /app/build/bin/game_server /app/
 COPY ./data /app/data
