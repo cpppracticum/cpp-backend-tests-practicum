@@ -31,4 +31,6 @@ jobs:
           IMAGE_NAME: join_game
           CONFIG_PATH: ${{ github.workspace }}/scripts/sprint2/join_game/solution/data/config.json
           CONTAINER_ARGS: "/app/data/config.json /app/data"
+          NETWORK_MODE: host
         run: pytest -s -v test_s02_join_game.py
+
