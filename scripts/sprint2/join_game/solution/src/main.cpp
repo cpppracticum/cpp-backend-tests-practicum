@@ -35,8 +35,8 @@ void RunWorkers(unsigned num_threads, const Fn& fn) {
 }  // namespace
 
 int main(int argc, const char* argv[]) {
-    if (argc != 3) {
-        std::cerr << "Usage: game_server <game-config-json> <static-root-dir>"sv << std::endl;
+    if (argc < 2 || argc > 3) {
+        std::cerr << "Usage: game_server <game-config-json> [<static-root-dir>]"sv << std::endl;
         return EXIT_FAILURE;
     }
 
@@ -45,7 +45,7 @@ int main(int argc, const char* argv[]) {
     try {
         model::Game game = json_loader::LoadGame(argv[1]);
         app::Players players;
-        fs::path static_root = fs::weakly_canonical(argv[2]);
+        fs::path static_root = (argc == 3) ? fs::weakly_canonical(argv[2]) : fs::current_path();
 
         const unsigned num_threads = std::thread::hardware_concurrency();
         net::io_context ioc(num_threads);
