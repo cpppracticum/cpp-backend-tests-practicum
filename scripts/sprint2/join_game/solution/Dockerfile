@@ -1,4 +1,4 @@
-FROM gcc:11.4-bookworm as build
+FROM gcc:12-bookworm as build
 
 RUN apt-get update && \
     apt-get install -y \
