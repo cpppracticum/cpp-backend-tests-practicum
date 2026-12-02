@@ -9,21 +9,21 @@ jobs:
   sprint_2_join_game:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout code & tests
-        uses: actions/checkout@v4
+      #- name: Checkout code & tests
+      #  uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
+      #- name: Set up Python
+      #  uses: actions/setup-python@v5
+      #  with:
+      #    python-version: '3.10'
 
-      - name: Install Python test dependencies
-        run: |
-          pip install pytest==7.1.2 pytest-quickcheck==0.9.0 pytest-parallel==0.1.1 pytest-xprocess==0.20.0 requests docker
+      #- name: Install Python test dependencies
+      #  run: |
+      #    pip install pytest==7.1.2 pytest-quickcheck==0.9.0 pytest-parallel==0.1.1 pytest-xprocess==0.20.0 requests docker
 
-      - name: Build Docker image
-        working-directory: ./scripts/sprint2/join_game/solution
-        run: docker build -t join_game .
+     # - name: Build Docker image
+      #  working-directory: ./scripts/sprint2/join_game/solution
+      #  run: docker build -t join_game .
 
       - name: Run pytest
         working-directory: ./tests
@@ -31,4 +31,5 @@ jobs:
           IMAGE_NAME: join_game
           CONFIG_PATH: ${{ github.workspace }}/scripts/sprint2/join_game/solution/data/config.json
           CONTAINER_ARGS: "/app/data/config.json /app/data"
-        run: pytest --workers auto -v test_s02_join_game.py
+        # run: pytest --workers auto -v test_s02_join_game.py
+        run: pytest -s -v test_s02_join_game.py
