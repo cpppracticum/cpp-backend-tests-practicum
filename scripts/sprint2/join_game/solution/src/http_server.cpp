@@ -11,7 +11,7 @@ void ReportError(beast::error_code ec, std::string_view what) {
     boost::json::object data;
     data["code"] = ec.value();
     data["text"] = ec.message();
-    data["where"] = what;
+    data["where"] = std::string(what);
     logger::LogJson("error"sv, data);
 }
 
