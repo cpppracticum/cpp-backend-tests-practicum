@@ -306,32 +306,25 @@ StringResponse ApiHandler::HandleTick(const StringRequest& req) {
         return MakeMethodNotAllowed("POST", req.version(), req.keep_alive());
     }
 
-    auto content_type_it = req.find(http::field::content_type);
-    if (content_type_it == req.end() || content_type_it->value() != "application/json") {
-        return MakeJsonResponse(http::status::bad_request,
-                                ("invalidArgument", "Invalid content type"),
-                                req.version(), req.keep_alive());
-    }
-
     json::value parsed;
     try {
         parsed = json::parse(req.body());
     } catch (const std::exception&) {
         return MakeJsonResponse(http::status::bad_request,
-                                ("invalidArgument", "Failed to parse tick request JSON"),
+                                MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
                                 req.version(), req.keep_alive());
     }
 
     if (!parsed.is_object()) {
         return MakeJsonResponse(http::status::bad_request,
-                                ("invalidArgument", "Failed to parse tick request JSON"),
+                                MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
                                 req.version(), req.keep_alive());
     }
 
     const auto* delta_val = parsed.as_object().if_contains("timeDelta");
     if (!delta_val) {
         return MakeJsonResponse(http::status::bad_request,
-                                ("invalidArgument", "Failed to parse tick request JSON"),
+                                MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
                                 req.version(), req.keep_alive());
     }
 
@@ -340,26 +333,27 @@ StringResponse ApiHandler::HandleTick(const StringRequest& req) {
         delta_ms = delta_val->as_int64();
         if (delta_ms < 0) {
             return MakeJsonResponse(http::status::bad_request,
-                                    ("invalidArgument", "Failed to parse tick request JSON"),
+                                    MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
                                     req.version(), req.keep_alive());
         }
     } else if (delta_val->is_uint64()) {
         std::uint64_t u_delta = delta_val->as_uint64();
         if (u_delta > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
             return MakeJsonResponse(http::status::bad_request,
-                                    ("invalidArgument", "Failed to parse tick request JSON"),
+                                    MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
                                     req.version(), req.keep_alive());
         }
         delta_ms = static_cast<std::int64_t>(u_delta);
     } else {
         return MakeJsonResponse(http::status::bad_request,
-                                ("invalidArgument", "Failed to parse tick request JSON"),
+                                MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
                                 req.version(), req.keep_alive());
     }
 
     app_.Tick(std::chrono::milliseconds{delta_ms});
     return MakeJsonResponse(http::status::ok, "{}", req.version(), req.keep_alive());
 }
+
 
 std::optional<app::Token> ApiHandler::TryExtractToken(const StringRequest& req) {
     auto it = req.find(http::field::authorization);
