@@ -28,8 +28,6 @@ jobs:
 
       - name: Checkout code & tests
         uses: actions/checkout@v3
-        with:
-          submodules: true
 
       - name: Install dependencies
         run: |
@@ -39,7 +37,7 @@ jobs:
 
       - name: run tests sprint2 command_line
         run: |
-          cd cpp-backend-tests-practicum/scripts/sprint2
+          cd scripts/sprint2
           ./command_line/run.sh
 
       - name: Publish XML reports
