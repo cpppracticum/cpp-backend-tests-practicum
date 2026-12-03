@@ -28,6 +28,13 @@ jobs:
 
       - name: Checkout code & tests
         uses: actions/checkout@v3
+        with:
+          path: cpp-backend-tests-practicum
+
+      - name: Prepare solution path
+        run: |
+          mkdir -p sprint2/problems/command_line
+          cp -r cpp-backend-tests-practicum/scripts/sprint2/command_line/solution sprint2/problems/command_line/
 
       - name: Install dependencies
         run: |
@@ -37,7 +44,7 @@ jobs:
 
       - name: run tests sprint2 command_line
         run: |
-          cd scripts/sprint2
+          cd cpp-backend-tests-practicum/scripts/sprint2
           ./command_line/run.sh
 
       - name: Publish XML reports
