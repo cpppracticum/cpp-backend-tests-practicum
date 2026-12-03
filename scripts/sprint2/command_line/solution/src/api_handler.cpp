@@ -59,14 +59,14 @@ StringResponse ApiHandler::HandleRequest(const StringRequest& req) {
     if (target == "/api/v1/game/tick") {
         if (!allow_manual_tick_) {
             return MakeJsonResponse(http::status::bad_request,
-                                    MakeErrorJson("badRequest", "Invalid endpoint"),
+                                    ("badRequest", "Invalid endpoint"),
                                     req.version(), req.keep_alive());
         }
         return HandleTick(req);
     }
 
     return MakeJsonResponse(http::status::bad_request,
-                            MakeErrorJson("badRequest", "Bad request"),
+                            ("badRequest", "Bad request"),
                             req.version(), req.keep_alive());
 }
 
@@ -93,7 +93,7 @@ StringResponse ApiHandler::HandleMapsRequest(const StringRequest& req, std::stri
     const model::Map* map = app_.FindMap(model::Map::Id{std::string(map_id_str)});
     if (!map) {
         return MakeJsonResponse(http::status::not_found,
-                                MakeErrorJson("mapNotFound", "Map not found"),
+                                ("mapNotFound", "Map not found"),
                                 req.version(), req.keep_alive(), is_head);
     }
 
@@ -153,13 +153,13 @@ StringResponse ApiHandler::HandleJoinGame(const StringRequest& req) {
         parsed = json::parse(req.body());
     } catch (const std::exception&) {
         return MakeJsonResponse(http::status::bad_request,
-                                MakeErrorJson("invalidArgument", "Join game request parse error"),
+                                ("invalidArgument", "Join game request parse error"),
                                 req.version(), req.keep_alive());
     }
 
     if (!parsed.is_object()) {
         return MakeJsonResponse(http::status::bad_request,
-                                MakeErrorJson("invalidArgument", "Join game request parse error"),
+                                ("invalidArgument", "Join game request parse error"),
                                 req.version(), req.keep_alive());
     }
 
@@ -168,7 +168,7 @@ StringResponse ApiHandler::HandleJoinGame(const StringRequest& req) {
     const auto* map_val = obj.if_contains("mapId");
     if (!name_val || !name_val->is_string() || !map_val || !map_val->is_string()) {
         return MakeJsonResponse(http::status::bad_request,
-                                MakeErrorJson("invalidArgument", "Join game request parse error"),
+                                ("invalidArgument", "Join game request parse error"),
                                 req.version(), req.keep_alive());
     }
 
@@ -185,12 +185,12 @@ StringResponse ApiHandler::HandleJoinGame(const StringRequest& req) {
     } catch (const app::ApplicationError& err) {
         if (err.GetReason() == app::ApplicationErrorReason::InvalidName) {
             return MakeJsonResponse(http::status::bad_request,
-                                    MakeErrorJson("invalidArgument", "Invalid name"),
+                                    ("invalidArgument", "Invalid name"),
                                     req.version(), req.keep_alive());
         }
         if (err.GetReason() == app::ApplicationErrorReason::UnknownMap) {
             return MakeJsonResponse(http::status::not_found,
-                                    MakeErrorJson("mapNotFound", "Map not found"),
+                                    ("mapNotFound", "Map not found"),
                                     req.version(), req.keep_alive());
         }
         throw;
@@ -260,7 +260,7 @@ StringResponse ApiHandler::HandlePlayerAction(const StringRequest& req) {
         auto content_type_it = req.find(http::field::content_type);
         if (content_type_it == req.end() || content_type_it->value() != "application/json") {
             return MakeJsonResponse(http::status::bad_request,
-                                    MakeErrorJson("invalidArgument", "Invalid content type"),
+                                    ("invalidArgument", "Invalid content type"),
                                     req.version(), req.keep_alive());
         }
 
@@ -269,20 +269,20 @@ StringResponse ApiHandler::HandlePlayerAction(const StringRequest& req) {
             parsed = json::parse(req.body());
         } catch (const std::exception&) {
             return MakeJsonResponse(http::status::bad_request,
-                                    MakeErrorJson("invalidArgument", "Failed to parse action"),
+                                    ("invalidArgument", "Failed to parse action"),
                                     req.version(), req.keep_alive());
         }
 
         if (!parsed.is_object()) {
             return MakeJsonResponse(http::status::bad_request,
-                                    MakeErrorJson("invalidArgument", "Failed to parse action"),
+                                    ("invalidArgument", "Failed to parse action"),
                                     req.version(), req.keep_alive());
         }
 
         const auto* move_val = parsed.as_object().if_contains("move");
         if (!move_val || !move_val->is_string()) {
             return MakeJsonResponse(http::status::bad_request,
-                                    MakeErrorJson("invalidArgument", "Failed to parse action"),
+                                    ("invalidArgument", "Failed to parse action"),
                                     req.version(), req.keep_alive());
         }
 
@@ -291,7 +291,7 @@ StringResponse ApiHandler::HandlePlayerAction(const StringRequest& req) {
         } catch (const app::ApplicationError& err) {
             if (err.GetReason() == app::ApplicationErrorReason::InvalidArgument) {
                 return MakeJsonResponse(http::status::bad_request,
-                                        MakeErrorJson("invalidArgument", "Failed to parse action"),
+                                        ("invalidArgument", "Failed to parse action"),
                                         req.version(), req.keep_alive());
             }
             throw;
@@ -309,7 +309,7 @@ StringResponse ApiHandler::HandleTick(const StringRequest& req) {
     auto content_type_it = req.find(http::field::content_type);
     if (content_type_it == req.end() || content_type_it->value() != "application/json") {
         return MakeJsonResponse(http::status::bad_request,
-                                MakeErrorJson("invalidArgument", "Invalid content type"),
+                                ("invalidArgument", "Invalid content type"),
                                 req.version(), req.keep_alive());
     }
 
@@ -318,20 +318,20 @@ StringResponse ApiHandler::HandleTick(const StringRequest& req) {
         parsed = json::parse(req.body());
     } catch (const std::exception&) {
         return MakeJsonResponse(http::status::bad_request,
-                                MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
+                                ("invalidArgument", "Failed to parse tick request JSON"),
                                 req.version(), req.keep_alive());
     }
 
     if (!parsed.is_object()) {
         return MakeJsonResponse(http::status::bad_request,
-                                MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
+                                ("invalidArgument", "Failed to parse tick request JSON"),
                                 req.version(), req.keep_alive());
     }
 
     const auto* delta_val = parsed.as_object().if_contains("timeDelta");
     if (!delta_val) {
         return MakeJsonResponse(http::status::bad_request,
-                                MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
+                                ("invalidArgument", "Failed to parse tick request JSON"),
                                 req.version(), req.keep_alive());
     }
 
@@ -340,20 +340,20 @@ StringResponse ApiHandler::HandleTick(const StringRequest& req) {
         delta_ms = delta_val->as_int64();
         if (delta_ms < 0) {
             return MakeJsonResponse(http::status::bad_request,
-                                    MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
+                                    ("invalidArgument", "Failed to parse tick request JSON"),
                                     req.version(), req.keep_alive());
         }
     } else if (delta_val->is_uint64()) {
         std::uint64_t u_delta = delta_val->as_uint64();
         if (u_delta > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
             return MakeJsonResponse(http::status::bad_request,
-                                    MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
+                                    ("invalidArgument", "Failed to parse tick request JSON"),
                                     req.version(), req.keep_alive());
         }
         delta_ms = static_cast<std::int64_t>(u_delta);
     } else {
         return MakeJsonResponse(http::status::bad_request,
-                                MakeErrorJson("invalidArgument", "Failed to parse tick request JSON"),
+                                ("invalidArgument", "Failed to parse tick request JSON"),
                                 req.version(), req.keep_alive());
     }
 
@@ -410,7 +410,7 @@ StringResponse ApiHandler::MakeMethodNotAllowed(std::string_view allow_methods,
     res.set(http::field::cache_control, "no-cache");
     res.set(http::field::allow, allow_methods);
     res.keep_alive(keep_alive);
-    std::string body = MakeErrorJson("invalidMethod", "Invalid method");
+    std::string body = ("invalidMethod", "Invalid method");
     res.content_length(body.size());
     res.body() = std::move(body);
     return res;
@@ -418,9 +418,10 @@ StringResponse ApiHandler::MakeMethodNotAllowed(std::string_view allow_methods,
 
 std::string ApiHandler::MakeErrorJson(std::string_view code, std::string_view message) {
     json::object obj;
-    obj["code"] = code;
-    obj["message"] = message;
+    obj["code"] = std::string(code);
+    obj["message"] = std::string(message);
     return json::serialize(obj);
 }
+
 
 }  // namespace http_handler
