@@ -410,11 +410,12 @@ StringResponse ApiHandler::MakeMethodNotAllowed(std::string_view allow_methods,
     res.set(http::field::cache_control, "no-cache");
     res.set(http::field::allow, allow_methods);
     res.keep_alive(keep_alive);
-    std::string body = ("invalidMethod", "Invalid method");
+    std::string body = MakeErrorJson("invalidMethod", "Invalid method");
     res.content_length(body.size());
     res.body() = std::move(body);
     return res;
 }
+
 
 std::string ApiHandler::MakeErrorJson(std::string_view code, std::string_view message) {
     json::object obj;
