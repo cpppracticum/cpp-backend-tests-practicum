@@ -5,32 +5,45 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+  issues: read
+
 jobs:
-  sprint_2_join_game:
+  sprint_2:
+    if: github.repository_owner != 'cpppracticum'
     runs-on: ubuntu-24.04
+    container:
+      image: praktikumcpp/practicum_cpp_backend:latest
+      env:
+        DOCKER_API_VERSION: "1.44"
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
+      options: --name main-container
     steps:
+      - name: get docker network
+        run: echo "DOCKER_NETWORK=$(docker inspect main-container -f '{{range $k, $v := .NetworkSettings.Networks}}{{printf "%s" $k}}{{end}}')" >> $GITHUB_ENV
+
       - name: Checkout code & tests
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/checkout@v3
         with:
-          python-version: '3.10'
+          submodules: true
 
-      - name: Install Python test dependencies
+      - name: Install dependencies
         run: |
-          pip install pytest==7.1.2 pytest-quickcheck==0.9.0 pytest-parallel==0.1.1 pytest-xprocess==0.20.0 requests docker
+          pip uninstall conan -y
+          pip install -U conan==1.66.0
+          cp -R /home/forconan/.conan /github/home/.conan
 
-      - name: Build Docker image
-        working-directory: ./scripts/sprint2/join_game/solution
-        run: docker build -t join_game .
+      - name: run tests sprint2 command_line
+        run: |
+          cd cpp-backend-tests-practicum/scripts/sprint2
+          ./command_line/run.sh
 
-      - name: Run pytest
-        working-directory: ./tests
-        env:
-          IMAGE_NAME: join_game
-          CONFIG_PATH: ${{ github.workspace }}/scripts/sprint2/join_game/solution/data/config.json
-          CONTAINER_ARGS: "/app/data/config.json /app/data"
-          NETWORK_MODE: host
-        run: pytest -s -v test_s02_join_game.py
-
+      - name: Publish XML reports
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          junit_files: ${{ github.workspace }}/*.xml
