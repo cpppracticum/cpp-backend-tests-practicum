@@ -275,7 +275,7 @@ StringResponse ApiHandler::HandleGetPlayers(const StringRequest& req) {
     resp.set(http::field::allow, "GET, HEAD");
     return resp;
 }
-return ExecuteAuthorized(req, [&](const std::shared_ptrapp::Player& player) {
+return ExecuteAuthorized(req, [&](const std::shared_ptr<app::Player>& player) {
     json::object players_obj;
     for (const auto& p : app_.GetPlayersInSession(player)) {
         json::object p_info;
@@ -295,7 +295,7 @@ StringResponse ApiHandler::HandleGetState(const StringRequest& req) {
         resp.set(http::field::allow, "GET, HEAD");
         return resp;
     }
-    return ExecuteAuthorized(req, [&](const std::shared_ptrapp::Player& player) {
+    return ExecuteAuthorized(req, [&](const std::shared_ptr<app::Player>& player) {
         json::object players_obj;
         for (const auto& p : app_.GetPlayersInSession(player)) {
             const auto& dog = p->GetDog();
