@@ -1,0 +1,54 @@
+name: autotests
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+  issues: read
+
+jobs:
+  sprint_2:
+    if: github.repository_owner != 'cpppracticum'
+    runs-on: ubuntu-24.04
+    container:
+      image: praktikumcpp/practicum_cpp_backend:latest
+      env:
+        DOCKER_API_VERSION: "1.44"
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
+      options: --name main-container
+    steps:
+      - name: get docker network
+        run: echo "DOCKER_NETWORK=$(docker inspect main-container -f '{{range $k, $v := .NetworkSettings.Networks}}{{printf "%s" $k}}{{end}}')" >> $GITHUB_ENV
+
+      - name: Checkout code & tests
+        uses: actions/checkout@v3
+        with:
+          path: cpp-backend-tests-practicum
+
+      - name: Prepare solution path
+        run: |
+          mkdir -p sprint2/problems/command_line
+          cp -r cpp-backend-tests-practicum/scripts/sprint2/command_line/solution sprint2/problems/command_line/
+
+      - name: Install dependencies
+        run: |
+          pip uninstall conan -y
+          pip install -U conan==1.66.0
+          cp -R /home/forconan/.conan /github/home/.conan
+
+      - name: run tests sprint2 command_line
+        run: |
+          cd cpp-backend-tests-practicum/scripts/sprint2
+          ./command_line/run.sh
+
+      - name: Publish XML reports
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          junit_files: ${{ github.workspace }}/*.xml
