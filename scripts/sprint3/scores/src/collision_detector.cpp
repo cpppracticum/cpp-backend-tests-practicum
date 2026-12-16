@@ -4,17 +4,6 @@
 
 namespace collision_detector {
 
-namespace {
-
-struct CollectionResult {
-    bool IsCollected(double collect_radius) const {
-        return proj_ratio >= 0 && proj_ratio <= 1 && sq_distance <= collect_radius * collect_radius;
-    }
-
-    double sq_distance;
-    double proj_ratio;
-};
-
 CollectionResult TryCollectPoint(geom::Point2D a, geom::Point2D b, geom::Point2D c) {
     const double u_x = c.x - a.x;
     const double u_y = c.y - a.y;
@@ -28,8 +17,6 @@ CollectionResult TryCollectPoint(geom::Point2D a, geom::Point2D b, geom::Point2D
 
     return CollectionResult{sq_distance, proj_ratio};
 }
-
-}  // namespace
 
 std::vector<GatheringEvent> FindGatherEvents(const ItemGathererProvider& provider) {
     std::vector<GatheringEvent> detected_events;
