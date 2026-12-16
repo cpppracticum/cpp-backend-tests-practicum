@@ -1,10 +1,21 @@
 #include "collision_detector.h"
-#include <cassert>
+
+#include <algorithm>
 
 namespace collision_detector {
 
+namespace {
+
+struct CollectionResult {
+    bool IsCollected(double collect_radius) const {
+        return proj_ratio >= 0 && proj_ratio <= 1 && sq_distance <= collect_radius * collect_radius;
+    }
+
+    double sq_distance;
+    double proj_ratio;
+};
+
 CollectionResult TryCollectPoint(geom::Point2D a, geom::Point2D b, geom::Point2D c) {
-    assert(b.x != a.x || b.y != a.y);
     const double u_x = c.x - a.x;
     const double u_y = c.y - a.y;
     const double v_x = b.x - a.x;
@@ -18,19 +29,25 @@ CollectionResult TryCollectPoint(geom::Point2D a, geom::Point2D b, geom::Point2D
     return CollectionResult{sq_distance, proj_ratio};
 }
 
+}  // namespace
+
 std::vector<GatheringEvent> FindGatherEvents(const ItemGathererProvider& provider) {
     std::vector<GatheringEvent> detected_events;
 
-    for (size_t g = 0; g < provider.GatherersCount(); ++g) {
-        Gatherer gatherer = provider.GetGatherer(g);
+    const size_t items_count = provider.ItemsCount();
+    const size_t gatherers_count = provider.GatherersCount();
+
+    for (size_t g = 0; g < gatherers_count; ++g) {
+        const Gatherer gatherer = provider.GetGatherer(g);
         if (gatherer.start_pos.x == gatherer.end_pos.x &&
             gatherer.start_pos.y == gatherer.end_pos.y) {
             continue;
         }
 
-        for (size_t i = 0; i < provider.ItemsCount(); ++i) {
-            Item item = provider.GetItem(i);
-            auto collect_result = TryCollectPoint(gatherer.start_pos, gatherer.end_pos, item.position);
+        for (size_t i = 0; i < items_count; ++i) {
+            const Item item = provider.GetItem(i);
+            const auto collect_result = TryCollectPoint(
+                gatherer.start_pos, gatherer.end_pos, item.position);
 
             if (collect_result.IsCollected(gatherer.width + item.width)) {
                 detected_events.push_back(GatheringEvent{
